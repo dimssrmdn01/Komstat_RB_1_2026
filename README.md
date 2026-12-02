@@ -1,18 +1,3 @@
-<div align="center">
-  <img src="assets/banner.png" alt="Banner Komparasi Metode Simulasi Bilangan Acak" width="100%">
-</div>
-
-<br>
-
-<div align="center">
-
-![R](https://img.shields.io/badge/R-4.0%2B-0f172a?style=flat-square&logo=r&logoColor=2DD4BF)
-![RStudio](https://img.shields.io/badge/RStudio-R_Markdown-0f172a?style=flat-square&logo=rstudioide&logoColor=2DD4BF)
-![Data](https://img.shields.io/badge/Data-BPS_Lampung-0f172a?style=flat-square&color=2dd4bf&labelColor=0f172a)
-![Last Commit](https://img.shields.io/github/last-commit/dimssrmdn01/Komstat_RB_1_2026?style=flat-square&color=2dd4bf&labelColor=0f172a)
-![Repo Size](https://img.shields.io/github/repo-size/dimssrmdn01/Komstat_RB_1_2026?style=flat-square&color=2dd4bf&labelColor=0f172a)
-
-</div>
 
 <h1 align="center">Komparasi Metode Inverse-Transform, Acceptance-Rejection, dan Transformation (Box-Muller) dalam Simulasi Data Penumpang Angkutan Udara Bandar Lampung</h1>
 

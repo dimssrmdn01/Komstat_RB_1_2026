@@ -19,16 +19,6 @@
 
 ---
 
-<table align="center">
-  <tr>
-    <td align="center"><h2>60</h2>bulan data</td>
-    <td align="center"><h2>3</h2>metode pembangkit</td>
-    <td align="center"><h2>100</h2>replikasi per skenario</td>
-    <td align="center"><h2>10.000</h2>ukuran sampel maksimum</td>
-    <td align="center"><h2>34%</h2>kandidat ditolak<br>(Acceptance-Rejection)</td>
-  </tr>
-</table>
-
 ## Ringkasan
 
 Simulasi stokastik memerlukan pembangkit bilangan acak yang akurat dan efisien. Penelitian ini membandingkan tiga metode pembangkit bilangan acak Normal pada data jumlah penumpang angkutan udara Bandar Lampung periode Januari 2021 sampai Desember 2025 (60 pengamatan bulanan):

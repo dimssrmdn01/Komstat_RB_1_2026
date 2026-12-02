@@ -9,7 +9,7 @@ output: html_document
 Data: total penumpang (berangkat + tiba) per bulan, Januari 2021 - Desember 2025 (60 bulan).
 
 ```{r}
-data    <- read.csv("D:/Dawnloads/tubest komstat/PenumpangUdara_BandarLampung_2021_2025.csv")
+data <- read.csv("../Data/PenumpangUdara_BandarLampung_2021_2025.csv")
 x_asli  <- data$Total_Penumpang
 tanggal <- as.Date(paste(data$Tahun, data$Bulan, "01", sep = "-"))
 summary(x_asli)

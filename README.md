@@ -55,10 +55,6 @@
   </tr>
 </table>
 
-<div align="center">
-  <img src="Result/Poster_1_RB.PNG" alt="Poster penelitian" width="70%">
-</div>
-
 ## Ringkasan
 
 Simulasi stokastik memerlukan pembangkit bilangan acak yang akurat dan efisien. Penelitian ini membandingkan tiga metode pembangkit bilangan acak Normal pada data jumlah penumpang angkutan udara Bandar Lampung periode Januari 2021 sampai Desember 2025 (60 pengamatan bulanan):

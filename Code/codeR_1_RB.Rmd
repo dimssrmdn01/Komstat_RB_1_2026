@@ -1,0 +1,215 @@
+---
+title: "Simulasi Jumlah Penumpang Angkutan Udara Bandar Lampung"
+subtitle: "Perbandingan Inverse-Transform, Acceptance-Rejection, dan Box-Muller"
+output: html_document
+---
+
+## Langkah 1. Baca Data
+
+Data: total penumpang (berangkat + tiba) per bulan, Januari 2021 - Desember 2025 (60 bulan).
+
+```{r}
+data    <- read.csv("D:/Dawnloads/tubest komstat/PenumpangUdara_BandarLampung_2021_2025.csv")
+x_asli  <- data$Total_Penumpang
+tanggal <- as.Date(paste(data$Tahun, data$Bulan, "01", sep = "-"))
+summary(x_asli)
+```
+
+## Langkah 2. Eksplorasi Data
+
+```{r}
+par(mfrow = c(1, 2))
+plot(tanggal, x_asli, type = "l", col = "blue",
+     xlab = "Tanggal", ylab = "Jumlah Penumpang", main = "Pergerakan Penumpang")
+hist(x_asli, col = "lightblue", xlab = "Jumlah Penumpang", main = "Histogram Data Asli")
+par(mfrow = c(1, 1))
+```
+
+## Langkah 3. Uji Normalitas dan Estimasi Parameter
+
+Ketiga metode membangkitkan bilangan Normal, jadi data harus diuji dulu. Jika p-value \> 0,05 maka data dianggap normal.
+
+```{r}
+shapiro.test(x_asli)
+qqnorm(x_asli); qqline(x_asli)
+
+# Estimasi parameter dengan MLE (pembagi n)
+mu_hat <- mean(x_asli)
+sd_hat <- sqrt(mean((x_asli - mu_hat)^2))
+c(mu_hat = mu_hat, sd_hat = sd_hat)
+```
+
+## Langkah 4. Tiga Metode Pembangkit Bilangan Acak
+
+Semua metode dimulai dari bilangan seragam `runif`, lalu diubah menjadi Z \~ N(0,1), kemudian diskalakan: X = mu + sigma \* Z.
+
+**Metode 1: Inverse-Transform.** Ambil u dari Uniform(0,1), lalu X = F\^-1(u). Di R, F\^-1 untuk Normal adalah `qnorm`.
+
+```{r}
+inverse_transform <- function(n, mu, sigma) {
+  u <- runif(n)          # 1. bangkitkan u ~ U(0,1)
+  z <- qnorm(u)          # 2. hitung invers CDF Normal
+  mu + sigma * z         # 3. skalakan ke data penumpang
+}
+```
+
+**Metode 2: Acceptance-Rejection.** Kandidat Y dari Cauchy (proposal g), diterima jika u \<= f(Y) / (c \* g(Y)). Syarat: f(t)/g(t) \<= c, dan c adalah nilai maksimum f/g.
+
+```{r}
+t <- seq(-5, 5, 0.001)
+max(dnorm(t) / dcauchy(t))      # = 1.5203, jadi dipakai c = 1.53 (sedikit di atasnya)
+```
+
+```{r}
+acceptance_rejection <- function(n, mu, sigma, c = 1.53) {
+  z <- numeric(n)
+  k <- 0                          # k = jumlah yang diterima
+  j <- 0                          # j = jumlah iterasi
+  while (k < n) {
+    y <- rcauchy(1)               # 1. kandidat dari Cauchy
+    u <- runif(1)                 # 2. bangkitkan u ~ U(0,1)
+    j <- j + 1
+    if (u <= dnorm(y) / (c * dcauchy(y))) {   # 3. terima atau tolak
+      k <- k + 1
+      z[k] <- y
+    }
+  }
+  iterasi_terakhir <<- j          # disimpan untuk menghitung acceptance rate
+  mu + sigma * z
+}
+```
+
+**Metode 3: Box-Muller (Transformation Method).** Dua bilangan seragam U1 dan U2 diubah menjadi dua bilangan Normal Z1 dan Z2.
+
+```{r}
+box_muller <- function(n, mu, sigma) {
+  m  <- ceiling(n / 2)                 # tiap pasangan menghasilkan 2 bilangan
+  u1 <- runif(m)
+  u2 <- runif(m)
+  R     <- sqrt(-2 * log(u1))
+  theta <- 2 * pi * u2
+  z <- c(R * cos(theta), R * sin(theta))[1:n]
+  mu + sigma * z
+}
+
+daftar_metode <- list("Inverse-Transform"    = inverse_transform,
+                      "Acceptance-Rejection" = acceptance_rejection,
+                      "Box-Muller"           = box_muller)
+```
+
+## Langkah 5. Jalankan Simulasi (n = 100, 1.000, 10.000)
+
+Bias = selisih mean/SD data simulasi dengan mean/SD data asli. Semakin kecil semakin baik. Catatan: ini hasil SATU kali simulasi, jadi bisa kebetulan bagus atau jelek. Perbandingan yang lebih adil ada di Langkah 7 (replikasi).
+
+```{r}
+set.seed(123)
+ukuran   <- c(100, 1000, 10000)
+hasil    <- data.frame()
+simulasi <- list()
+
+for (metode in names(daftar_metode)) {
+  for (n in ukuran) {
+    x_sim <- daftar_metode[[metode]](n, mu_hat, sd_hat)
+    simulasi[[paste(metode, n)]] <- x_sim
+    hasil <- rbind(hasil, data.frame(Metode    = metode,
+                                     n         = n,
+                                     Bias_Mean = abs(mean(x_sim) - mu_hat),
+                                     Bias_SD   = abs(sd(x_sim) - sd_hat)))
+  }
+}
+hasil
+```
+
+Efisiensi Acceptance-Rejection: berapa persen kandidat yang diterima?
+
+```{r}
+set.seed(123)
+x_ar <- acceptance_rejection(10000, mu_hat, sd_hat)
+cat("Acceptance rate (hasil)   :", 10000 / iterasi_terakhir, "\n")
+cat("Acceptance rate (teoretis): 1/c =", 1 / 1.53, "\n")
+```
+
+## Langkah 6. Validasi: Histogram dan Uji Kolmogorov-Smirnov (n = 10.000)
+
+H0: distribusi data simulasi sama dengan data asli. Jika p-value \> 0,05 maka H0 gagal ditolak (simulasi valid).
+
+```{r fig.width=10, fig.height=4}
+par(mfrow = c(1, 3))
+for (metode in names(daftar_metode)) {
+  x_sim <- simulasi[[paste(metode, 10000)]]
+  batas <- range(c(x_asli, x_sim))
+  hist(x_asli, freq = FALSE, breaks = 15, col = rgb(0, 0, 1, 0.4), xlim = batas,
+       xlab = "Jumlah Penumpang", main = metode)
+  hist(x_sim, freq = FALSE, breaks = 30, col = rgb(1, 0, 0, 0.4), add = TRUE)
+  legend("topright", c("Data asli", "Simulasi"),
+         fill = c(rgb(0, 0, 1, 0.4), rgb(1, 0, 0, 0.4)), cex = 0.7)
+}
+par(mfrow = c(1, 1))
+```
+
+```{r}
+for (metode in names(daftar_metode)) {
+  x_sim <- simulasi[[paste(metode, 10000)]]
+  cat(metode, ": p-value KS =", round(ks.test(x_asli, x_sim)$p.value, 4), "\n")
+}
+```
+
+## Langkah 7. Replikasi 100 Kali untuk Setiap Ukuran Sampel
+
+Simulasi diulang 100 kali untuk n = 100, 1.000, dan 10.000, lalu dirata-rata. Waktu komputasi diukur untuk 100 kali pembangkitan.
+
+Sebagai pembanding, untuk data Normal galat acak yang WAJAR muncul (tanpa ada metode yang bias) adalah: rata-rata \|galat mean\| = sqrt(2/pi) \* sigma / sqrt(n) dan rata-rata \|galat SD\| = sqrt(2/pi) \* sigma / sqrt(2n). Jika bias suatu metode dekat dengan nilai ini, berarti bias itu hanya noise acak, bukan kekurangan metode.
+
+```{r}
+set.seed(2026)
+B <- 100
+ringkasan <- data.frame()
+
+for (metode in names(daftar_metode)) {
+  for (n in ukuran) {
+    b_mean <- numeric(B); b_sd <- numeric(B); tolak <- numeric(B)
+    for (i in 1:B) {
+      x_sim     <- daftar_metode[[metode]](n, mu_hat, sd_hat)
+      b_mean[i] <- abs(mean(x_sim) - mu_hat)
+      b_sd[i]   <- abs(sd(x_sim) - sd_hat)
+      tolak[i]  <- ks.test(x_asli, x_sim)$p.value < 0.05
+    }
+    # waktu untuk B kali pembangkitan (tanpa uji KS)
+    waktu <- system.time(for (i in 1:B) daftar_metode[[metode]](n, mu_hat, sd_hat))["elapsed"]
+
+    ringkasan <- rbind(ringkasan, data.frame(Metode          = metode,
+                                             n               = n,
+                                             Bias_Mean       = round(mean(b_mean), 1),
+                                             Bias_SD         = round(mean(b_sd), 1),
+                                             Persen_KS_Tolak = 100 * mean(tolak),
+                                             Waktu_100x_dtk  = round(unname(waktu), 3)))
+  }
+}
+
+# nilai galat wajar akibat noise acak (acuan)
+ringkasan$Acuan_Mean <- round(sqrt(2 / pi) * sd_hat / sqrt(ringkasan$n), 1)
+ringkasan$Acuan_SD   <- round(sqrt(2 / pi) * sd_hat / sqrt(2 * ringkasan$n), 1)
+ringkasan
+```
+
+```{r fig.width=10, fig.height=4.5}
+warna <- c("blue", "red", "darkgreen")
+par(mfrow = c(1, 2))
+for (kolom in c("Bias_Mean", "Bias_SD")) {
+  acuan <- ifelse(kolom == "Bias_Mean", "Acuan_Mean", "Acuan_SD")
+  plot(NULL, xlim = c(2, 4), ylim = c(0, max(ringkasan[[kolom]]) * 1.35), xaxt = "n",
+       xlab = "Ukuran sampel (n)", ylab = paste("Rata-rata", kolom), main = kolom)
+  axis(1, at = 2:4, labels = ukuran)
+  for (i in seq_along(daftar_metode)) {
+    d <- ringkasan[ringkasan$Metode == names(daftar_metode)[i], ]
+    lines(log10(d$n), d[[kolom]], type = "b", col = warna[i], pch = 16)
+  }
+  d <- ringkasan[ringkasan$Metode == names(daftar_metode)[1], ]
+  lines(log10(d$n), d[[acuan]], lty = 2, lwd = 2)       
+  legend("topright", c(names(daftar_metode), "Acuan (noise acak)"),
+         col = c(warna, "black"), pch = c(16, 16, 16, NA), lty = c(1, 1, 1, 2), cex = 0.7)
+}
+par(mfrow = c(1, 1))
+```
+
+## 

@@ -1,26 +1,14 @@
 <div align="center">
-  <img src="https://capsule-render.vercel.app/api?type=waving&color=0:0b1220,50:0d9488,100:6366f1&height=130&section=header" width="100%" alt="" />
-</div>
-
-<div align="center">
-  <img src="https://readme-typing-svg.demolab.com?font=Inter&weight=700&size=26&pause=1200&color=2DD4BF&center=true&vCenter=true&width=760&lines=Tiga+Metode.+Satu+Distribusi.;Inverse-Transform%2C+Acceptance-Rejection%2C+Box-Muller;Simulasi+Data+Penumpang+Udara+Bandar+Lampung;Dikerjakan+dengan+R+dan+R+Markdown" alt="Typing SVG" />
-</div>
-
-<div align="center">
   <img src="assets/banner.png" alt="Banner Komparasi Metode Simulasi Bilangan Acak" width="100%">
 </div>
 
+<br>
+
 <div align="center">
 
-![R](https://img.shields.io/badge/R-4.0%2B-0f172a?style=for-the-badge&logo=r&logoColor=2DD4BF)
-![RStudio](https://img.shields.io/badge/RStudio-R_Markdown-0f172a?style=for-the-badge&logo=rstudioide&logoColor=2DD4BF)
-![GitHub](https://img.shields.io/badge/GitHub-Repository-0f172a?style=for-the-badge&logo=github&logoColor=2DD4BF)
-![Data](https://img.shields.io/badge/Data-BPS_Lampung-0f172a?style=for-the-badge&logoColor=2DD4BF)
-![Mata Kuliah](https://img.shields.io/badge/Komputasi_Statistik-ITERA_2026-0f172a?style=for-the-badge&logoColor=2DD4BF)
-
-![Inverse-Transform](https://img.shields.io/badge/Inverse--Transform-38bdf8?style=flat-square)
-![Acceptance-Rejection](https://img.shields.io/badge/Acceptance--Rejection-fbbf24?style=flat-square)
-![Box-Muller](https://img.shields.io/badge/Box--Muller-f472b6?style=flat-square)
+![R](https://img.shields.io/badge/R-4.0%2B-0f172a?style=flat-square&logo=r&logoColor=2DD4BF)
+![RStudio](https://img.shields.io/badge/RStudio-R_Markdown-0f172a?style=flat-square&logo=rstudioide&logoColor=2DD4BF)
+![Data](https://img.shields.io/badge/Data-BPS_Lampung-0f172a?style=flat-square&color=2dd4bf&labelColor=0f172a)
 ![Last Commit](https://img.shields.io/github/last-commit/dimssrmdn01/Komstat_RB_1_2026?style=flat-square&color=2dd4bf&labelColor=0f172a)
 ![Repo Size](https://img.shields.io/github/repo-size/dimssrmdn01/Komstat_RB_1_2026?style=flat-square&color=2dd4bf&labelColor=0f172a)
 
@@ -29,21 +17,22 @@
 <h1 align="center">Komparasi Metode Inverse-Transform, Acceptance-Rejection, dan Transformation (Box-Muller) dalam Simulasi Data Penumpang Angkutan Udara Bandar Lampung</h1>
 
 <p align="center">
-  Tugas Besar Mata Kuliah Komputasi Statistik<br>
-  Program Studi Sains Data, Fakultas Sains, Institut Teknologi Sumatera<br>
-  Kelompok 1, Kelas RB, Semester 2026/27 Ganjil
+  Tugas Besar Mata Kuliah Komputasi Statistik · Program Studi Sains Data, Institut Teknologi Sumatera<br>
+  Kelompok 1 · Kelas RB · Semester 2026/27 Ganjil
 </p>
 
 <p align="center">
-  <a href="#ringkasan">Ringkasan</a> |
-  <a href="#data">Data</a> |
-  <a href="#metode">Metode</a> |
-  <a href="#alur-penelitian">Alur</a> |
-  <a href="#hasil">Hasil</a> |
-  <a href="#kesimpulan">Kesimpulan</a> |
-  <a href="#cara-menjalankan">Cara Menjalankan</a> |
+  <a href="#ringkasan">Ringkasan</a> ·
+  <a href="#data">Data</a> ·
+  <a href="#metode">Metode</a> ·
+  <a href="#alur-penelitian">Alur</a> ·
+  <a href="#hasil">Hasil</a> ·
+  <a href="#kesimpulan">Kesimpulan</a> ·
+  <a href="#cara-menjalankan">Cara Menjalankan</a> ·
   <a href="#anggota-kelompok">Tim</a>
 </p>
+
+---
 
 <table align="center">
   <tr>
@@ -335,7 +324,7 @@ Pada n = 10.000, acceptance rate hasil simulasi adalah 0,656, dekat dengan nilai
 1. Clone repositori:
 
    ```bash
-   git clone https://github.com/dimssrmdn01/Komstat_RB_1_2026.git
+   git clone [https://github.com/dimssrmdn01/Komstat_RB_1_2026.git](https://github.com/dimssrmdn01/Komstat_RB_1_2026.git)
    ```
 
 2. Buka `Code/codeR_1_RB.Rmd` di RStudio.
